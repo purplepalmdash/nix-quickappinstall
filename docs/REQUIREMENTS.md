@@ -32,6 +32,7 @@ CTyunOS 上的桌面用户大多是 Nix 包管理的“小白”：
 | FR-8 | 错误处理 | 失败步骤显示错误日志；优先级冲突自动以 `--priority 6` 重试一次 |
 | FR-9 | 桌面入口 | `.desktop` 条目出现在 omarchy 应用网格（中文名称 + 专属图标），点击后自动拉起本地服务并打开独立窗口 |
 | FR-10 | 防重复/并发 | 变更类操作（安装/卸载）串行执行；同一时刻只跑一个作业；服务单实例（固定端口健康检查） |
+| FR-11 | 分类体系 | 10 个标准一级分类（games / internet / audio-video / graphics / office / development / education / science / utilities / system），对齐 freedesktop/AppStream 菜单分类与 Snap Store sections（参考 nexa-store 与 Ubuntu App Center）；每个条目归属一个主分类 |
 
 ## 4. 非功能需求
 

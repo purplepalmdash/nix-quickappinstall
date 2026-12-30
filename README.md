@@ -9,10 +9,32 @@
 ## 特性
 
 - 首页 + 分类 + 软件套装 + 已安装 + 搜索 + 详情弹窗；`#tab=` `#cat=` `#item=` `#group=` 深链
-- 精选目录：39 个软件 / 8 个分类 / 8 个套装，所有 attr 在 nixpkgs 快照中逐一校验存在
+- 精选目录：42 个软件 / 10 个分类 / 8 个套装，所有 attr 在 nixpkgs 快照中逐一校验存在
 - 安装 / 卸载异步作业：步骤进度 + 实时日志 + 失败提示；已安装自动跳过；priority 冲突自动 `--priority 6` 重试
 - 只监听 `127.0.0.1:7788`；只允许目录白名单 attr；无需 root；子进程 `shell=False`
 - 后端仅用系统 `python3` 标准库，前端为原生 HTML/CSS/JS，无构建步骤、无外网请求
+
+## 分类体系
+
+分类参考了 [nexa-store](https://github.com/Foglio24/nexa-store) 与 [Ubuntu App Center](https://github.com/ubuntu/app-center) 的做法：
+两者都把桌面应用归到一套固定的一级分类（freedesktop / AppStream 菜单分类、Snap Store sections、AppImageHub 分类映射到同一组），方便不同来源的软件用同一套浏览入口。
+
+本项目采用同样的 **10 个标准分类**（顺序与 nexa-store 一致）：
+
+| 分类 | id | 覆盖内容 |
+|---|---|---|
+| 游戏 | `games` | 动作、策略、解谜与模拟游戏 |
+| 网络 | `internet` | 浏览器、通讯、邮件与下载 |
+| 影音 | `audio-video` | 音乐、视频播放、录制与剪辑 |
+| 图形图像 | `graphics` | 绘图、图片处理、3D 与查看器 |
+| 办公 | `office` | 文档、表格、日程与财务 |
+| 开发 | `development` | 编辑器、IDE 与开发工具 |
+| 教育 | `education` | 语言、学科学习与儿童教育 |
+| 科学 | `science` | 数学、天文、电子与数据分析 |
+| 实用工具 | `utilities` | 日常小工具、文件与终端 |
+| 系统 | `system` | 系统监控、安全与设置 |
+
+![分类页](screenshots/categories.jpg)
 
 ## 快速开始
 

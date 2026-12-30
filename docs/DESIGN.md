@@ -54,13 +54,34 @@ omarchy 应用网格 / 应用菜单
 
 ## 4. 数据设计
 
-- `app/catalog_src.json`：人工维护的条目 + 套装（中文名/简介/描述/特性/分类/图标名/attr）。
+- `app/catalog_src.json`：人工维护的条目 + 套装（中文名/简介/描述/特性/分类/图标名/attr）。分类使用 10 个标准 id（见 §4.1）。
 - `app/catalog.json`：部署时由 `build_catalog.py` 生成 = catalog_src + 逐 attr `nix eval` 的版本号（失败条目剔除）。
 - 运行态已安装集合：不落盘，每次 `GET /api/installed` 实时读 `nix profile list --json`：
   - `elements` 的 key 为元素名（如 `vlc`、`NF-CN`）；
   - `attrPath` 形如 `legacyPackages.x86_64-linux.<attr>` → 取后缀与目录 attr 比对；
   - `originalUrl` 以 `path:/opt/nixpkgs-src` 开头视为本店/快照来源。
 - 作业（job）：内存字典 `{id, type, status, created, steps:[{attr,name,state,log}], ...}`，前端 500ms 轮询。重启服务后历史作业不保留（已落地效果仍可从 profile 读出）。
+
+### 4.1 分类体系（v1.1）
+
+参考 [nexa-store](https://github.com/Foglio24/nexa-store) 的 `categories.rs` 与 [Ubuntu App Center](https://github.com/ubuntu/app-center) 的 `SnapCategoryEnum`：
+两者都把各自来源的原始分类（freedesktop/AppStream 菜单分类、Snap Store sections、AppImageHub 分类）映射到一套固定的一级分类。
+本项目采用同一套 10 类（显示顺序）：
+
+| id | 名称 | 图标 | 对应 freedesktop 示例 |
+|---|---|---|---|
+| `games` | 游戏 | gamepad | Game / *Game |
+| `internet` | 网络 | globe | Network / WebBrowser / Email / Chat |
+| `audio-video` | 影音 | film | AudioVideo / Audio / Video / Player |
+| `graphics` | 图形图像 | image | Graphics / Photography / OCR |
+| `office` | 办公 | doc | Office / WordProcessor / Spreadsheet / Finance |
+| `development` | 开发 | code | Development / IDE / RevisionControl |
+| `education` | 教育 | graduation | Education / Languages / ComputerScience |
+| `science` | 科学 | flask | Science / Math / Astronomy / Electronics |
+| `utilities` | 实用工具 | wrench | Utility / Archiving / TextEditor / TerminalEmulator |
+| `system` | 系统 | cpu | System / Monitor / Security / Settings |
+
+条目当前为单一主分类（`item.cat`）；多分类归属留作后续迭代。
 
 ## 5. API 契约
 

@@ -32,19 +32,24 @@ const ICONS = {
   rocket: '<path d="M12 3c3 2 4 5 4 9l2 3-3-1-3 4-3-4-3 1 2-3c0-4 1-7 4-9z"/><circle cx="12" cy="9" r="1.2"/>',
   sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
   wrench: '<path d="M14.5 6.5a4 4 0 0 0-5.6 4.6L4 16l3 3 4.9-4.9a4 4 0 0 0 4.6-5.6l-2.6 2.6-2.4-2.4z"/>',
+  graduation: '<path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.4V16c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-4.6"/>',
+  flask: '<path d="M9 3h6M10 3v5.2L4.8 17a2 2 0 0 0 1.8 3h10.8a2 2 0 0 0 1.8-3L14 8.2V3"/><path d="M7.5 15h9"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 
 const GRADS = {
-  media:    ['#ff6b9d', '#b23a6f'],
-  dev:      ['#7aa2f7', '#4a63c9'],
-  net:      ['#5ad1e6', '#2a8fa8'],
-  graphics: ['#f7a76c', '#c46d3a'],
-  games:    ['#b48ef2', '#7a52c4'],
-  office:   ['#6bd38b', '#389a5c'],
-  system:   ['#8fa3bf', '#53627e'],
-  fun:      ['#f2cf63', '#b08a2e']
+  games:        ['#b48ef2', '#7a52c4'],
+  internet:     ['#5ad1e6', '#2a8fa8'],
+  'audio-video':['#ff6b9d', '#b23a6f'],
+  graphics:     ['#f7a76c', '#c46d3a'],
+  office:       ['#6bd38b', '#389a5c'],
+  development:  ['#7aa2f7', '#4a63c9'],
+  education:    ['#f2cf63', '#b08a2e'],
+  science:      ['#4fd1c5', '#2a8f86'],
+  utilities:    ['#b5c76a', '#7f9440'],
+  system:       ['#8fa3bf', '#53627e']
 };
 
 function icon(name, cls) {

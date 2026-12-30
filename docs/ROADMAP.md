@@ -5,7 +5,7 @@
 
 ## 0. 现状盘点
 
-- 功能：39 精选包 / 8 分类 / 8 软件套装；搜索、分类、套装、已安装、详情弹窗、安装/卸载作业进度与日志、hash 深链（`#tab=` `#cat=` `#item=` `#group=`）。
+- 功能：42 精选包 / 10 分类 / 8 软件套装（分类对齐 freedesktop/AppStream 与 Snap Store sections，参考 nexa-store / Ubuntu App Center）；搜索、分类、套装、已安装、详情弹窗、安装/卸载作业进度与日志、hash 深链（`#tab=` `#cat=` `#item=` `#group=`）。
 - 架构：Chromium app 窗口 → Python 标准库本地服务 `127.0.0.1:7788` → `nix profile`（用户级）→ 本地 nixpkgs 快照 + TUNA 缓存；零第三方依赖。
 - 集成：`stages/40-config.sh` 安装到 `/opt/omarchy/nix-quickappinstall` + `/opt/omarchy/bin/nix-quickappinstall`；`nix-quickappinstall.desktop` + 图标随应用网格注册。
 - 测试：T00–T14 全 PASS（API、真实安装/卸载闭环、无头 Chromium 截图、DOM 断言、启动器单实例、真实桌面窗口）。
@@ -26,7 +26,7 @@
 | P2 | 搜索增强 | 拼音首字母（如 `dy` → 影音）与别名关键词；搜索高亮 | 常见缩写可命中 |
 | P2 | 更新检测 | 基于 nix profile list 与快照版本对比，显示“可更新/已最新”（快照固定时提示来源已是最新） | 已安装页显示状态 |
 
-### v1.5 内容化（1–2 月）— 从“39 个精选”到“像样的软件市场”
+### v1.5 内容化（1–2 月）— 从“42 个精选”到“像样的软件市场”
 
 - **全量索引**：基于 nix-index / nix search 生成离线索引（或按需按分类预抓取），支持显示任意 nixpkgs attr 的名称/描述/版本；搜索结果分页/虚拟滚动，控制内存与首屏时间。
 - **图文内容**：条目增加 1–3 张真实截图（截图缓存放 `~/.local/share/nix-quickappinstall/cache/` 或随 release 包分发）、应用图标自动匹配、许可证标签、主页链接。
