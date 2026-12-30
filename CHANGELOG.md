@@ -2,6 +2,12 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.2.1] - 2026-12-30
+
+### 修复
+
+- `deploy.sh` 重启服务改用 `ssh bash -s` heredoc 脚本执行：原单行 `ssh "... pkill -f ..."` 中 `pkill -f` 会匹配包含目标路径的远端 shell 命令行，误杀自身 ssh 会话，导致新服务没有启动。
+
 ## [1.2.0] - 2026-12-30
 
 ### 新增
