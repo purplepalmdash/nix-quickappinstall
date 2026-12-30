@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Nix 快装
+Name[en]=Nix QuickAppInstall
+GenericName=Software Center
+Comment=图形化安装、维护与卸载 Nix 软件包及软件套装
+Exec=/opt/omarchy/bin/nix-quickappinstall
+Icon=nix-quickappinstall
+Terminal=false
+Categories=System;PackageManager;
+Keywords=nix;quickappinstall;app;package;软件;快装;商店;应用;安装;卸载;
+StartupNotify=false
+StartupWMClass=crx_nix_quickappinstall
