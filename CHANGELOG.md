@@ -2,6 +2,14 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.3.1] - 2026-12-30
+
+### 变更
+
+- 界面文案去掉 omarchy 限定：标题/副标题/首页 Hero 改为通用的「Nix 软件包安装器 / 给你的 Linux 桌面装上想要的软件」，装完提示改为「应用菜单或终端」。
+- README 明确「不绑定桌面环境」：任意带 Nix 的 Linux 桌面可运行，omarchy 只是可选的桌面集成层；补充非 omarchy 安装方式。
+- 启动器在无 Chromium 时回退 `xdg-open` 打开默认浏览器。
+
 ## [1.3.0] - 2026-12-30
 
 ### 新增

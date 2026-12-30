@@ -166,9 +166,9 @@ function renderHome() {
   return `
   <section class="hero">
     <div class="hero-main">
-      <span class="hero-eyebrow">OMARCHY SOFTWARE CENTER · NIX</span>
-      <h1>给你的 omarchy 装上<em>想要的软件</em></h1>
-      <p>不用记命令，不用改配置。点一下「安装」就好——全部来自本机 nixpkgs 快照与清华镜像，离线可用、装完即出现在应用网格。</p>
+      <span class="hero-eyebrow">NIX SOFTWARE INSTALLER · LOCAL SNAPSHOT</span>
+      <h1>给你的 Linux 桌面装上<em>想要的软件</em></h1>
+      <p>不用记命令，不用改配置。点一下「安装」就好——全部来自本机 nixpkgs 快照与清华镜像，离线可用、装完即可在应用菜单或终端中使用。</p>
       <div class="hero-cta">
         <button class="btn btn-primary" data-goto="groups">${icon('rocket')} 探索软件套装</button>
         <button class="btn btn-ghost" data-goto="installed">${icon('check')} 查看已安装</button>

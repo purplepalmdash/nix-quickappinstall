@@ -2,7 +2,7 @@
 
 面向不熟悉命令行的 Linux 桌面用户的图形化 Nix 软件中心：图文卡片、分类、搜索、**软件套装**，
 点一下「安装」把包装进当前用户的 Nix profile，点一下「卸载」即可移除。
-零第三方依赖、离线优先、默认中文，为 omarchy / CTyunOS 桌面而做，也适用于其他带 Chromium 的 Linux 桌面。
+零第三方依赖、离线优先、默认中文。**不绑定桌面环境**：任何带 Nix 与图形界面的 Linux 桌面都能运行（本地 Web 应用，浏览器打开即可），在 omarchy / CTyunOS 上额外提供开箱即用的桌面入口与图标。
 
 ![首页](screenshots/home.jpg)
 
@@ -54,9 +54,9 @@ xdg-open http://127.0.0.1:7788/
 python3 app/build_catalog.py
 ```
 
-## 桌面集成（omarchy）
+## 桌面集成
 
-仓库的 `launcher/`、`icons/` 按 omarchy 约定部署到：
+桌面集成是可选的一层：核心只是 `python3 server.py` + 浏览器。仓库的 `launcher/`、`icons/` 在 omarchy 下按以下约定部署：
 
 | 文件 | 安装位置 |
 |---|---|
@@ -74,6 +74,8 @@ HOST=user@host bash deploy.sh
 ```
 
 脚本会把 `app/`、`launcher/`、`icons/` 打包上传，生成 `catalog.json`，安装到 `/opt/omarchy` 与用户目录，并重启本地服务。
+
+非 omarchy 桌面：把 `app/` 放到任意目录（如 `~/.local/share/nix-quickappinstall`），启动 `python3 <目录>/server.py`，浏览器打开 `http://127.0.0.1:7788/` 即可；启动器会依次尝试 `omarchy-launch-webapp` → Chromium `--app` → `xdg-open`（也可用 `NIX_QUICKAPPINSTALL_DIR` 指定目录）。
 
 ## 环境变量
 
