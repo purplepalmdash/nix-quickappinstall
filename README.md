@@ -9,7 +9,7 @@
 ## 特性
 
 - 首页 + 分类 + 软件套装 + 已安装 + 搜索 + 详情弹窗；`#tab=` `#cat=` `#item=` `#group=` 深链
-- 精选目录：42 个软件 / 10 个分类 / 8 个套装，所有 attr 在 nixpkgs 快照中逐一校验存在
+- 精选目录：99 个软件 / 10 个分类 / 8 个套装，所有 attr 在 nixpkgs 快照中逐一校验存在（知名应用清单参考 nexa-store 的 POPULAR 列表与 Ubuntu App Center 的 featuredSnapNames）
 - 安装 / 卸载异步作业：步骤进度 + 实时日志 + 失败提示；已安装自动跳过；priority 冲突自动 `--priority 6` 重试
 - 只监听 `127.0.0.1:7788`；只允许目录白名单 attr；无需 root；子进程 `shell=False`
 - 后端仅用系统 `python3` 标准库，前端为原生 HTML/CSS/JS，无构建步骤、无外网请求

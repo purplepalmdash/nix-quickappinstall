@@ -2,6 +2,24 @@
 
 本项目遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.2.0] - 2026-12-30
+
+### 新增
+
+- 从 [nexa-store](https://github.com/Foglio24/nexa-store) 的 `POPULAR` 知名应用清单与 [Ubuntu App Center](https://github.com/ubuntu/app-center) 的
+  `featuredSnapNames` 中挑选 **57 个知名免费软件**，逐个在 nixpkgs 快照中校验 attr 存在并补充中文介绍：
+  - 游戏：Lutris、Heroic、RetroArch、OpenTTD、Wesnoth、Luanti
+  - 网络：Firefox、Thunderbird、Telegram Desktop、Signal、qBittorrent、Transmission、Remmina
+  - 影音：OBS Studio、Shotcut、Audacity、Kodi、HandBrake、Rhythmbox
+  - 图形图像：GIMP、Inkscape、Krita、Blender、darktable、Pinta、FreeCAD
+  - 办公：LibreOffice、Calibre、Zotero、Joplin、KeePassXC、Foliate、PDF Arranger
+  - 开发：VSCodium、Geany、Meld、Godot、Helix、Lite XL
+  - 教育：GCompris、Stellarium、KStars、Klavaro、Gramps
+  - 科学：KiCad、QGIS、Maxima、Spyder
+  - 实用工具：Timeshift、GParted、btop、Alacritty、GNOME Tweaks
+  - 系统：Mission Center、Resources、GNOME System Monitor、VirtualBox
+- 目录总数达到 **99 个软件 / 10 个分类 / 8 个套装**。
+
 ## [1.1.0] - 2026-12-30
 
 ### 新增

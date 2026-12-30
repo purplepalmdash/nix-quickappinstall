@@ -17,9 +17,9 @@
 
 | 用例 | 期望 | 实际 | 结论 |
 |---|---|---|---|
-| T00 静态检查 | py_compile / node --check / JSON 合法 | PY_OK / JS_OK / JSON_OK(42 items) | PASS |
+| T00 静态检查 | py_compile / node --check / JSON 合法 | PY_OK / JS_OK / JSON_OK(99 items) | PASS |
 | T01 `GET /api/health` | ok:true | `{"ok":true,"version":"1.0","home":"<用户 home>",...}` | PASS |
-| T02 `GET /api/catalog` | items/groups/categories 完整、带版本 | 42 items / 8 groups / 10 cats / 0 missing，版本由 nix eval 生成 | PASS |
+| T02 `GET /api/catalog` | items/groups/categories 完整、带版本 | 99 items / 8 groups / 10 cats / 0 missing，版本由 nix eval 生成 | PASS |
 | T03 `GET /api/installed` | 准确识别目录内已装项 | attrs=`chromium,glmark2,intel-gpu-tools,libva-utils,mesa-demos,mpv,smplayer,vlc,wineWow64Packages.stable`；共 49 组件，其他 40 | PASS |
 | T04 安装 `cowsay` | 作业 done → profile 出现 cowsay | 5.9s done；`~/.nix-profile/bin/cowsay -> /nix/store/...-cowsay-3.8.4/bin/cowsay`；installed 列表新增 cowsay | PASS |
 | T05 卸载 `cowsay` | 作业 done → bin 消失 | done；bin 已不存在；installed 列表恢复 | PASS |
@@ -46,6 +46,6 @@
 3. 大包（如 supertuxkart、imagemagick）首次安装耗时取决于 TUNA 缓存命中；UI 已提供进度与日志，但未做超时取消按钮。
 4. 套装卸载目前仅在“全部成员已安装”时提供一键卸载按钮；部分安装时可在“已安装”页逐个卸载。
 5. 服务重启后内存作业历史不保留（安装结果仍在 profile 中可读）。
-6. 搜索只覆盖内置精选目录（42 项），不检索全量 nixpkgs。
+6. 搜索只覆盖内置精选目录（99 项），不检索全量 nixpkgs。
 
 > AI生成
