@@ -10,7 +10,7 @@
 
 - 首页 + 分类 + 软件套装 + 已安装 + 搜索 + 详情弹窗；`#tab=` `#cat=` `#item=` `#group=` 深链
 - 精选目录：99 个软件 / 10 个分类 / 8 个套装，所有 attr 在 nixpkgs 快照中逐一校验存在（知名应用清单参考 nexa-store 的 POPULAR 列表与 Ubuntu App Center 的 featuredSnapNames）
-- 安装 / 卸载异步作业：步骤进度 + 实时日志 + 失败提示；已安装自动跳过；priority 冲突自动 `--priority 6` 重试
+- 安装 / 卸载异步作业：后端 FIFO 串行队列，前端任务队列面板列出所有排队 / 进行中 / 已完成任务（可切换查看各自步骤与日志），连续点击不会互相覆盖；完成时逐个提示；已安装自动跳过；priority 冲突自动 `--priority 6` 重试
 - 只监听 `127.0.0.1:7788`；只允许目录白名单 attr；无需 root；子进程 `shell=False`
 - 后端仅用系统 `python3` 标准库，前端为原生 HTML/CSS/JS，无构建步骤、无外网请求
 
@@ -92,7 +92,7 @@ HOST=user@host bash deploy.sh
 | GET | `/api/health` | 健康检查 |
 | GET | `/api/catalog` | 目录（分类 / 条目 / 套装 / 快照元信息） |
 | GET | `/api/installed` | 当前用户级 profile 中与目录匹配的已装集合 |
-| GET | `/api/jobs` | 最近作业列表 |
+| GET | `/api/jobs` | 最近作业列表（含状态、创建时间与步骤摘要） |
 | GET | `/api/job/<id>` | 单个作业的步骤与日志 |
 | POST | `/api/install` | `{"attrs": ["vlc", ...]}`（必须 ∈ 目录白名单） |
 | POST | `/api/remove` | `{"attrs": ["vlc", ...]}` |

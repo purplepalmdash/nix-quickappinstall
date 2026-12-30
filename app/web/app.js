@@ -69,7 +69,10 @@ const state = {
   tab: 'home',
   catFilter: 'all',
   query: '',
-  job: null,
+  jobs: [],
+  jobSel: null,
+  jobBusy: false,
+  jobPanelClosed: false,
   pollTimer: null
 };
 
@@ -379,38 +382,136 @@ async function startRemove(attrs, label) {
   } catch (e) { toast('无法开始卸载：' + e.message, 'err'); }
 }
 
-function trackJob(jobId, label) {
-  state.jobId = jobId;
-  state.jobLabel = label;
-  const panel = $('#jobPanel');
-  panel.hidden = false;
-  $('#jobLog').textContent = '';
-  $('#jobSteps').innerHTML = '';
-  $('#jobTitle').textContent = label + '…';
-  $('#jobSpinner').className = 'job-spinner';
-  $('#jobBar').style.width = '0%';
-  clearInterval(state.pollTimer);
-  pollJob();
-  state.pollTimer = setInterval(pollJob, 600);
+const JOB_FINAL = ['done', 'partial', 'failed'];
+
+function jobLabel(job, fallback) {
+  if (fallback) return fallback;
+  const names = ((job && job.steps) || []).map(s => s.name).filter(Boolean);
+  const verb = (job && job.type) === 'remove' ? '卸载 ' : '安装 ';
+  return names.length ? verb + names.join('、') : (verb.trim() || '任务');
 }
 
-async function pollJob() {
-  if (!state.jobId) return;
-  let j;
-  try { j = await api('/api/job/' + state.jobId); }
-  catch (e) { clearInterval(state.pollTimer); return; }
-  state.job = j;
+function isJobFinal(entry) {
+  return entry.error || (entry.data && JOB_FINAL.includes(entry.data.status));
+}
+
+function trackJob(jobId, label) {
+  if (!state.jobs.some(e => e.id === jobId)) {
+    state.jobs.push({ id: jobId, label: label || '', data: null, error: '' });
+    if (state.jobs.length > 20) state.jobs = state.jobs.slice(-20);
+  }
+  state.jobPanelClosed = false;
+  $('#jobPanel').hidden = false;
+  if (!state.jobSel) state.jobSel = jobId;
+  ensureJobPolling(true);
+}
+
+function ensureJobPolling(immediate) {
+  if (!state.pollTimer) state.pollTimer = setInterval(pollJobs, 600);
+  if (immediate) pollJobs();
+}
+
+function activeJobCount() {
+  return state.jobs.filter(e => !isJobFinal(e)).length;
+}
+
+function statusText(j) {
+  if (!j) return '等待中';
+  if (j.status === 'queued') return '排队中';
+  if (j.status === 'running') {
+    const total = (j.steps || []).length || 1;
+    const doneN = (j.steps || []).filter(s => s.state === 'done' || s.state === 'skipped').length;
+    return '进行中 ' + Math.min(doneN + 1, total) + '/' + total;
+  }
+  if (j.status === 'done') return '已完成';
+  if (j.status === 'partial') return '部分完成';
+  if (j.status === 'failed') return '失败';
+  return j.status;
+}
+
+async function pollJobs() {
+  if (state.jobBusy) return;
+  const active = state.jobs.filter(e => !isJobFinal(e));
+  if (!active.length) {
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    return;
+  }
+  state.jobBusy = true;
+  let anyFinal = false;
+  try {
+    for (const entry of active) {
+      let j;
+      try { j = await api('/api/job/' + entry.id); }
+      catch (e) {
+        entry.error = '任务已失效（本地服务可能已重启）';
+        anyFinal = true;
+        continue;
+      }
+      const wasFinal = entry.data && JOB_FINAL.includes(entry.data.status);
+      entry.data = j;
+      if (!entry.label || entry.label === '安装' || entry.label === '卸载') entry.label = jobLabel(j, entry.label);
+      const isFinal = JOB_FINAL.includes(j.status);
+      if (isFinal && !wasFinal) {
+        anyFinal = true;
+        if (j.status === 'done') toast(entry.label + '：完成', 'ok');
+        else if (j.status === 'partial') toast(entry.label + '：部分步骤失败，请查看日志', 'err');
+        else toast(entry.label + '：失败，请查看日志', 'err');
+      }
+    }
+  } finally { state.jobBusy = false; }
+  if (anyFinal) { await refreshInstalled(); render(); }
+  renderJobPanel();
+}
+
+function renderJobPanel() {
+  const panel = $('#jobPanel');
+  if (!state.jobs.length || state.jobPanelClosed) { panel.hidden = true; return; }
+  panel.hidden = false;
+  const active = activeJobCount();
+  $('#jobTitle').textContent = active ? '任务队列 · ' + active + ' 个进行中' : '任务队列 · 全部结束';
+  $('#jobList').innerHTML = state.jobs.slice().reverse().map(entry => {
+    const st = entry.error ? 'failed' : (entry.data ? entry.data.status : 'queued');
+    const iconText = { queued: '…', running: '…', done: '✓', partial: '!', failed: '✕' }[st] || '…';
+    const meta = entry.error ? '已失效' : statusText(entry.data);
+    const label = entry.label || jobLabel(entry.data || {});
+    const sel = entry.id === state.jobSel ? ' sel' : '';
+    return `<div class="job-item${sel} ${st}" data-job-select="${esc(entry.id)}" role="button" tabindex="0">
+      <span class="job-st ${st}">${iconText}</span>
+      <span class="job-item-label">${esc(label)}</span>
+      <span class="job-item-meta">${esc(meta)}</span>
+    </div>`;
+  }).join('');
+  $$('[data-job-select]', $('#jobList')).forEach(el => el.onclick = () => {
+    state.jobSel = el.dataset.jobSelect;
+    renderJobPanel();
+  });
+
+  let selEntry = state.jobs.find(e => e.id === state.jobSel);
+  if (!selEntry) {
+    selEntry = state.jobs.find(e => !isJobFinal(e)) || state.jobs[state.jobs.length - 1];
+    state.jobSel = selEntry ? selEntry.id : null;
+  }
+  const detail = $('#jobDetail');
+  if (!selEntry) { detail.hidden = true; return; }
+  detail.hidden = false;
+  const j = selEntry.data;
+  if (selEntry.error || !j) {
+    $('#jobDetailTitle').textContent = (selEntry.label || '任务') + ' · ' + (selEntry.error || '等待中');
+    $('#jobBar').style.width = '0%';
+    $('#jobSteps').innerHTML = '';
+    $('#jobLog').textContent = '';
+    return;
+  }
   const total = j.steps.length || 1;
   const doneN = j.steps.filter(s => s.state === 'done' || s.state === 'skipped').length;
   const runningIdx = j.steps.findIndex(s => s.state === 'running');
-  const frac = (doneN + (runningIdx >= 0 && j.status === 'running' ? 0.5 : 0)) / total;
-  $('#jobBar').style.width = Math.min(100, Math.round(frac * 100)) + '%';
-  const final = ['done', 'partial', 'failed'].includes(j.status);
-  $('#jobTitle').textContent = final
-    ? (j.status === 'done' ? '全部完成：' : j.status === 'partial' ? '部分完成：' : '失败：') + (state.jobLabel || '')
-    : (state.jobLabel || '处理中') + '…';
-  const stIcon = { pending: '', running: '…', done: '✓', failed: '✕', skipped: '–' };
-  $('#jobSteps').innerHTML = j.steps.map(s => `<li class="${s.state}"><span class="st">${stIcon[s.state] || ''}</span><span>${esc(s.name)}</span></li>`).join('');
+  const frac = JOB_FINAL.includes(j.status)
+    ? Math.min(1, doneN / total)
+    : Math.min(1, (doneN + (runningIdx >= 0 && j.status === 'running' ? 0.5 : 0)) / total);
+  $('#jobBar').style.width = Math.round(frac * 100) + '%';
+  $('#jobDetailTitle').textContent = (selEntry.label || jobLabel(j)) + ' · ' + statusText(j);
+  const stIconMap = { pending: '', running: '…', done: '✓', failed: '✕', skipped: '–' };
+  $('#jobSteps').innerHTML = j.steps.map(s => `<li class="${s.state}"><span class="st">${stIconMap[s.state] || ''}</span><span>${esc(s.name)}</span></li>`).join('');
   const cur = j.steps.find(s => s.state === 'running') || j.steps[Math.max(0, doneN - 1)] || j.steps[0];
   if (cur && cur.log) {
     const logEl = $('#jobLog');
@@ -418,15 +519,21 @@ async function pollJob() {
     logEl.textContent = cur.log;
     if (atBottom) logEl.scrollTop = logEl.scrollHeight;
   }
-  if (final) {
-    clearInterval(state.pollTimer);
-    $('#jobSpinner').className = 'job-spinner ' + (j.status === 'done' ? 'done' : j.status === 'failed' ? 'fail' : '');
-    await refreshInstalled();
-    if (j.status === 'done') toast('操作完成', 'ok');
-    else if (j.status === 'partial') toast('部分步骤失败，请查看日志', 'err');
-    else toast('操作失败，请查看日志', 'err');
-    render();
-  }
+}
+
+async function resumeActiveJobs() {
+  try {
+    const r = await api('/api/jobs');
+    const active = (r.jobs || []).filter(j => j.status === 'queued' || j.status === 'running');
+    if (!active.length) return;
+    active.forEach(j => {
+      if (state.jobs.some(e => e.id === j.id)) return;
+      state.jobs.push({ id: j.id, label: jobLabel(j), data: Object.assign({ steps: j.steps || [] }, j), error: '' });
+    });
+    state.jobPanelClosed = false;
+    if (!state.jobSel) state.jobSel = active[0].id;
+    ensureJobPolling(true);
+  } catch (e) { /* ignore */ }
 }
 
 /* ---------------- data loading ---------------- */
@@ -446,6 +553,7 @@ async function init() {
     state.itemByAttr = {};
     (cat.items || []).forEach(i => { state.itemByAttr[i.attr] = i; });
     await refreshInstalled();
+    await resumeActiveJobs();
   } catch (e) {
     $('#view').innerHTML = `<div class="empty"><p>无法连接本地服务：${esc(e.message)}</p></div>`;
     return;
@@ -467,7 +575,7 @@ async function init() {
     render();
   });
   $('#searchClear').onclick = () => { state.query = ''; si.value = ''; $('#searchClear').hidden = true; render(); };
-  $('#jobClose').onclick = () => { $('#jobPanel').hidden = true; clearInterval(state.pollTimer); state.jobId = null; };
+  $('#jobClose').onclick = () => { state.jobPanelClosed = true; $('#jobPanel').hidden = true; };
   $('#detail').addEventListener('click', (e) => { if (e.target.id === 'detail') e.currentTarget.close(); });
   applyHash();
   window.addEventListener('hashchange', applyHash);

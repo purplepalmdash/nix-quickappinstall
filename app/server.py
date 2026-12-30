@@ -290,7 +290,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, installed_snapshot())
         if path == "/api/jobs":
             with JOBS.lock:
-                jobs = [{"id": j["id"], "type": j["type"], "status": j["status"]}
+                jobs = [{"id": j["id"], "type": j["type"], "status": j["status"],
+                         "created": j.get("created", ""),
+                         "steps": [{"name": st.get("name", st.get("attr", "")),
+                                    "state": st["state"]} for st in j.get("steps", [])]}
                         for j in JOBS.jobs.values()]
             return self._send(200, {"jobs": jobs[-30:]})
         m = re.match(r"^/api/job/(j-[\w-]+)$", path)

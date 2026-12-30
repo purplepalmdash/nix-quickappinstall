@@ -37,12 +37,16 @@
 
 <section id="jobPanel" class="job-panel" hidden>
   <div class="job-head">
-    <div class="job-title"><span class="job-spinner" id="jobSpinner"></span><span id="jobTitle">正在处理…</span></div>
+    <div class="job-title"><span id="jobTitle">任务队列</span></div>
     <button class="job-close" id="jobClose">×</button>
   </div>
-  <div class="job-progress"><div class="job-progress-bar" id="jobBar"></div></div>
-  <ul class="job-steps" id="jobSteps"></ul>
-  <pre class="job-log" id="jobLog"></pre>
+  <div class="job-list" id="jobList"></div>
+  <div class="job-detail" id="jobDetail" hidden>
+    <div class="job-detail-head" id="jobDetailTitle"></div>
+    <div class="job-progress"><div class="job-progress-bar" id="jobBar"></div></div>
+    <ul class="job-steps" id="jobSteps"></ul>
+    <pre class="job-log" id="jobLog"></pre>
+  </div>
 </section>
 
 <div id="toast" class="toast" hidden></div>

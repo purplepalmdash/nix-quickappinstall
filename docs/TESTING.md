@@ -32,6 +32,7 @@
 | T12 启动器单实例 | 服务未起时自动拉起；重复调用不再起第二个进程 | health 返回 ok；`pgrep -fc server.py` = 1 | PASS |
 | T13 桌面真实启动 | 生成 Chromium 应用窗口 | hyprctl clients：`Nix 快装 · omarchy`；进程 `chromium --app=http://127.0.0.1:7788/` | PASS |
 | T14 桌面文件与图标 | .desktop/图标就位 | `~/.local/share/applications/nix-quickappinstall.desktop`；图标 48/256/512 已注册到 `~/.local/share/icons/hicolor/*/apps/nix-quickappinstall.png` | PASS |
+| T15 任务队列（连续点击） | 1) 本地 mock nix + Playwright 连续点击两个安装按钮；2) 目标机 API 连续提交两个安装（figlet、sl）并截图 | 面板同时列出两个任务（一个进行中、一个排队中），全部完成后逐项显示已完成，两个包均安装成功并陆续提示；清理后已卸载 | PASS |
 
 ## 3. 证据路径
 
