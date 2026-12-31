@@ -30,14 +30,11 @@ cp -r /mnt/aoe2iso/. ~/Games/aoe2/cd/    # 备份副本；游戏实际从挂载�
 ISO 根目录含 `game/age2_x1/age22_x1.exe`、`aocsetup.exe`、`goodies/`（语言包）等，
 无需在线安装器；游戏直接读本地目录。
 
-## TL;DR（实测修正）
+## TL;DR（实测结论）
 
-游戏**必须从挂载的光盘镜像（D:）读取数据**：仅把文件复制到 `~/Games/aoe2/cd/` 启动会崩溃
-（`Unhandled exception 0x80000003` / `could not load kernel32.dll`）；把 ISO 挂载到 `/mnt/aoe2iso`
-并映射为 Wine 的 `D:` 后，游戏可启动并正常渲染。`run_aoe2.sh` 已自动完成挂载与 D: 映射。
-
-```bash
-
+这张零售盘带 **SafeDisc** 光盘保护（见下方「SafeDisc」专条），**Wine 无法通过校验**：
+游戏加载 DLL 后即弹「Cannot locate the CD-ROM」并退出，挂载 ISO / 映射 D: / 复制目录都无效。
+要可玩，需用 **GOG 无 DRM 版**（推荐）或自行应用 no-CD 补丁。
 
 ```bash
 # 1) 环境（已完成则跳过）
@@ -155,15 +152,29 @@ cp examples/aoe2/run_aoe2.sh ~/Games/aoe2/ && chmod +x ~/Games/aoe2/run_aoe2.sh
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 启动即退出 / “Unsupported CPU” | 游戏 CPU 检测拒绝现代 CPU | 用社区 CPU patch，或改用带 `-no-check` 的启动方式；也可用 Proton/Wine-Staging 的 `ddraw` 补丁 |
-| 启动即崩溃 / `Unhandled exception 0x80000003` | 游戏从 **D: 光盘**读取数据（SafeDisc 风格校验），未把 ISO 挂载为 D: | `run_aoe2.sh` 已自动挂载 ISO 并映射 D:；手动则 `sudo mount -o loop,ro ~/Games/aoe2/aoe2.iso /mnt/aoe2iso` 后把 `~/Games/aoe2/dosdevices/d` 指向 `/mnt/aoe2iso` |
+| 启动一闪而退 / `Cannot locate the CD-ROM` | **SafeDisc 光盘保护**：`age2_x1.exe` 含 `SafeDisc` / `SAFEDISC_ERROR` / `Secdrv`，读盘校验失败即退出；Wine 无法模拟 SafeDisc 底层读盘 | 见下方「SafeDisc」专条；换目录/换驱动均无效 |
 | 黑屏 / 渲染异常 | `ddraw.dll`、`d3d8.dll` 未覆盖 | `winecfg` → 库，把 `ddraw`、`d3d8` 设为 `native`；安装 `d3d8to9`（把 D3D8 转到 D3D9） |
 | 花屏/错位 | 旧 DirectDraw 兼容 | 窗口模式（游戏内 Options → Screen → Window）更稳 |
 | 中文/字体乱码 | 缺中文字体 | `nix profile add ... #font-liberation` 或安装 `cjkfonts`；游戏内语言先选 English |
 | 无声音 | DirectSound/OSS | 确认 `~/.config/pulse` 或 pipewire 正常；`winecfg` 音频选 ALSA/Pulse |
 | 安装器不运行 | Wine 版本过新 | 用 Wine 7.x/8.x 系列（Lutris 可选用其内置 runner） |
 
-建议从社区 Lutris 脚本（`lutris` 内置 `age-of-empires-2`? 未必有）参考成熟配置；本仓库条目是
-最小可用版本，遇到渲染问题优先加 `d3d8to9` 与 `ddraw=d3d8` 覆盖。
+建议从社区 Lutris 脚本参考成熟配置；本仓库条目是最小可用版本，遇到渲染问题优先加 `d3d8to9`
+与 `ddraw=d3d8` 覆盖。
+
+### SafeDisc（重要）
+
+本仓库实测的这张盘是**零售版 CD 镜像**（含 SafeDisc 保护：`age2_x1.exe` 内有 `SafeDisc`、
+`SAFEDISC_ERROR_%08lx`、`Secdrv`，并弹「Cannot locate the CD-ROM / 请插入正确的 CD-ROM」）。
+**Wine 不支持 SafeDisc 的底层读盘校验**，所以即便把 ISO 挂成 D:，游戏也会校验失败、一闪而退。
+这不是挂载或前缀问题，换目录 / 换驱动都没用。
+
+可行路线（任选其一）：
+
+1. **改用 GOG 无 DRM 版安装器**（推荐）：GOG 版不含 SafeDisc，装好后 `run_aoe2.sh` 即可运行。
+   本文第 2 节的 GOG 渠道就是为此。
+2. **自行寻找并应用 no-CD 补丁**：绕过 SafeDisc 校验（补丁需自行获取，本仓库不提供）。
+3. Lutris / PlayOnLinux 的旧版 Wine 曾带 SafeDisc 兼容层，但已不稳定，不推荐。
 
 ## 6. 验证与排错
 
