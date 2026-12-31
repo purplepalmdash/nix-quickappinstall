@@ -120,6 +120,11 @@ wine AoE2ConquerorsSETUP.exe    # 按安装器提示安装到 C:\Age2
 安装完成后，游戏目录通常为 `~/Games/aoe2/drive_c/Age2/`，可执行文件 `Age2_x1.exe`。
 若安装器把文件装到别处，把 `run_aoe2.sh` 与 Lutris 条目的 `exe` 路径改到实际位置即可。
 
+> **Wine 前缀初始化必须在桌面会话里跑**：`wineboot --init` 会启动 Windows 服务（RpcSs 等），
+> 在纯 SSH / 无头 Xvfb 环境会因缺少 D-Bus 会话总线而**卡住**（不报错、一直不返回），
+> 导致前缀写不完整、之后游戏报 `could not load kernel32.dll`。
+> 在 omarchy 桌面上运行 `~/Games/aoe2/run_aoe2.sh` 首次约 2–5 分钟即可完成；之后秒启。
+
 ## 4. 启动
 
 仓库附带启动脚本 [`examples/aoe2/run_aoe2.sh`](examples/aoe2/run_aoe2.sh)：
