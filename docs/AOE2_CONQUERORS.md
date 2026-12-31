@@ -4,6 +4,32 @@
 > 说明：本文记录用 **Lutris + Wine** 在 Linux 上运行 2000 年经典游戏《帝国时代 2：征服者》的完整过程、
 > 已知问题与排错。**不包含游戏安装包本身**（版权与网络限制），需要自行从官方或合法镜像获取。
 
+## 0. 游戏文件：CD 镜像直接安装（本仓库实际采用）
+
+用户提供的是 GOG 版 **CD 镜像**（7z 包，含 `.bin`/`.cue`），而非在线安装器。实际流程：
+
+```bash
+# 1) 解压 7z（本机）
+7z x 'Age of Empires II - The Conquerors Expansion (Europe).7z'
+
+# 2) .bin/.cue 是 MODE1/2352 光盘镜像，用 bchunk 拆出数据轨
+#    （bchunk 默认按 2048 字节 MODE1/2042 处理，对 2352 镜像会错位，
+#     因此仓库附带 examples/aoe2/bin_to_iso.py 直接按 2352 扇区取 2048 数据区生成 ISO）
+bchunk/ python3 examples/aoe2/bin_to_iso.py aoe2.bin aoe2.iso
+
+# 3) 挂载 ISO 并把内容复制到游戏目录（Wine 里当本地目录用）
+mkdir -p ~/Games/aoe2/cd
+sudo mount -o loop,ro aoe2.iso /mnt/aoe2iso
+cp -r /mnt/aoe2iso/. ~/Games/aoe2/cd/
+sudo umount /mnt/aoe2iso
+
+# 4) 启动（game exe 在 cd/game/age2_x1/age2_x1.exe）
+~/Games/aoe2/run_aoe2.sh
+```
+
+ISO 根目录含 `game/age2_x1/age22_x1.exe`、`aocsetup.exe`、`goodies/`（语言包）等，
+无需在线安装器；游戏直接读本地目录。
+
 ## TL;DR
 
 ```bash
