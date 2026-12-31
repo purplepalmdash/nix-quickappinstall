@@ -17,20 +17,27 @@
 #     因此仓库附带 examples/aoe2/bin_to_iso.py 直接按 2352 扇区取 2048 数据区生成 ISO）
 bchunk/ python3 examples/aoe2/bin_to_iso.py aoe2.bin aoe2.iso
 
-# 3) 挂载 ISO 并把内容复制到游戏目录（Wine 里当本地目录用）
-mkdir -p ~/Games/aoe2/cd
+# 3) 挂载 ISO（游戏从 D: 光盘读取数据，**必须保持挂载**，仅复制到 cd/ 不够）
+sudo mkdir -p /mnt/aoe2iso
 sudo mount -o loop,ro aoe2.iso /mnt/aoe2iso
-cp -r /mnt/aoe2iso/. ~/Games/aoe2/cd/
-sudo umount /mnt/aoe2iso
+mkdir -p ~/Games/aoe2/cd
+cp -r /mnt/aoe2iso/. ~/Games/aoe2/cd/    # 备份副本；游戏实际从挂载的 D: 读
 
-# 4) 启动（game exe 在 cd/game/age2_x1/age2_x1.exe）
+# 4) 启动（launcher 会自动挂载 ISO 并把 D: 指向 /mnt/aoe2iso）
 ~/Games/aoe2/run_aoe2.sh
 ```
 
 ISO 根目录含 `game/age2_x1/age22_x1.exe`、`aocsetup.exe`、`goodies/`（语言包）等，
 无需在线安装器；游戏直接读本地目录。
 
-## TL;DR
+## TL;DR（实测修正）
+
+游戏**必须从挂载的光盘镜像（D:）读取数据**：仅把文件复制到 `~/Games/aoe2/cd/` 启动会崩溃
+（`Unhandled exception 0x80000003` / `could not load kernel32.dll`）；把 ISO 挂载到 `/mnt/aoe2iso`
+并映射为 Wine 的 `D:` 后，游戏可启动并正常渲染。`run_aoe2.sh` 已自动完成挂载与 D: 映射。
+
+```bash
+
 
 ```bash
 # 1) 环境（已完成则跳过）
@@ -148,6 +155,7 @@ cp examples/aoe2/run_aoe2.sh ~/Games/aoe2/ && chmod +x ~/Games/aoe2/run_aoe2.sh
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | 启动即退出 / “Unsupported CPU” | 游戏 CPU 检测拒绝现代 CPU | 用社区 CPU patch，或改用带 `-no-check` 的启动方式；也可用 Proton/Wine-Staging 的 `ddraw` 补丁 |
+| 启动即崩溃 / `Unhandled exception 0x80000003` | 游戏从 **D: 光盘**读取数据（SafeDisc 风格校验），未把 ISO 挂载为 D: | `run_aoe2.sh` 已自动挂载 ISO 并映射 D:；手动则 `sudo mount -o loop,ro ~/Games/aoe2/aoe2.iso /mnt/aoe2iso` 后把 `~/Games/aoe2/dosdevices/d` 指向 `/mnt/aoe2iso` |
 | 黑屏 / 渲染异常 | `ddraw.dll`、`d3d8.dll` 未覆盖 | `winecfg` → 库，把 `ddraw`、`d3d8` 设为 `native`；安装 `d3d8to9`（把 D3D8 转到 D3D9） |
 | 花屏/错位 | 旧 DirectDraw 兼容 | 窗口模式（游戏内 Options → Screen → Window）更稳 |
 | 中文/字体乱码 | 缺中文字体 | `nix profile add ... #font-liberation` 或安装 `cjkfonts`；游戏内语言先选 English |
