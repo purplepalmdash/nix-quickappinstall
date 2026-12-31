@@ -1,0 +1,23 @@
+name: 帝国时代2：征服者
+slug: aoe2-conquerors
+runner: wine
+game:
+  exe: 'Z:\\home\\test\\Games\\aoe2\\Age2_x1.exe'
+  prefix: /home/test/Games/aoe2
+  working_dir: /home/test/Games/aoe2
+  args: ''
+installer:
+  - task:
+      name: create_prefix
+      prefix: /home/test/Games/aoe2
+  - task:
+      name: install
+      prefix: /home/test/Games/aoe2
+      exe: /home/test/Games/aoe2/AoE2ConquerorsSETUP.exe
+      args: ''
+script:
+  - task:
+      name: winecfg
+      prefix: /home/test/Games/aoe2
+system:
+  disable_runtime: true

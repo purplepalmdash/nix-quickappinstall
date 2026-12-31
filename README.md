@@ -124,6 +124,7 @@ deploy.sh                # 通过 SSH 部署到目标机
 - [docs/DESIGN.md](docs/DESIGN.md) — 调研与设计
 - [docs/TESTING.md](docs/TESTING.md) — 测试用例与结果
 - [docs/ROADMAP.md](docs/ROADMAP.md) — 路线图
+- [docs/AOE2_CONQUERORS.md](docs/AOE2_CONQUERORS.md) — 在 Linux 上运行《帝国时代2：征服者》指南（Lutris + Wine）
 - [CHANGELOG.md](CHANGELOG.md) — 变更记录
 
 ## 许可
